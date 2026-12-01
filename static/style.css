@@ -1054,3 +1054,12 @@ body.menu-on .road { display: none; }
    .hero-off), and not on phones, where it costs battery for little effect. */
 .hero-off .hero-media { animation-play-state: paused !important; }
 @media (max-width: 640px) { .hero-media { animation: hero-fade 1.2s var(--ease) both !important; will-change: auto !important; } }
+/* Galaxy Fold folded (280 px): the wordmark touched the Italian flag */
+@media (max-width: 300px) {
+  .js .header-inner { column-gap: 6px; }
+  .logo { gap: 6px; font-size: 0.875rem; letter-spacing: 0.1em; }
+  .logo-word { margin-right: -0.1em; }
+  .logo-mark { width: 26px; height: 20px; }
+  .lang-switch a { min-width: 40px; padding: 0; }
+  .js .header-actions { gap: 4px; }
+}
