@@ -1006,3 +1006,25 @@ body.menu-on .cta-dock { display: none; }
 @media (max-width: 900px) { .book-layout { grid-template-columns: minmax(0, 1fr); } }
 .confirm-ticket .ticket { --tk-bg: #fff; border: 1px solid var(--line); box-shadow: 0 24px 50px -30px rgba(7, 20, 38, 0.5); }
 .night-copy .button { margin-top: 28px; }
+
+/* --- Rounded, living photos ----------------------------------------------------------- */
+:root { --radius-img: 22px; }
+.card { border-radius: var(--radius-img); }
+.room-media, .night-media { border-radius: var(--radius-img); }
+.plan-frame img { border-radius: 26px; }
+/* "View from the window": the landscape slides slowly inside its frame while the page scrolls.
+   main.js only sets `translate`, so it adds to the reveal and hover transforms. */
+[data-window] img { scale: 1.14; will-change: translate; }
+@media (prefers-reduced-motion: reduce) { [data-window] img { scale: none; translate: none !important; } }
+
+/* --- The road under the header ------------------------------------------------------- */
+.site-header { position: sticky; }
+.road { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
+.road::before { content: ""; position: absolute; inset: 1px 0 0; background: rgba(255, 255, 255, 0.08); }
+.road-line { position: absolute; left: 0; right: 0; top: 1px; height: 2px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); transform: scaleX(0); transform-origin: left; }
+.road-stops { position: absolute; inset: 0; }
+.road-stops b { position: absolute; top: -2px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--navy); border: 1.5px solid rgba(226, 196, 127, 0.5); transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.3s var(--ease); }
+.road-stops b.on { background: var(--gold-light); border-color: var(--gold-light); transform: scale(1.3); }
+.road-coach { position: absolute; left: 0; bottom: 1px; width: 36px; height: 15px; opacity: 0; transition: opacity 0.3s var(--ease); }
+.road.moving .road-coach { opacity: 1; }
+body.menu-on .road { display: none; }

@@ -102,6 +102,13 @@
       </button>
     </div>
   </div>
+  {# The road: a small coach drives along under the header as the page scrolls and lights up
+     each section it passes (stops are placed by main.js from the sections with data-stop). #}
+  <div class="road" aria-hidden="true">
+    <i class="road-line"></i>
+    <span class="road-stops"></span>
+    <svg class="road-coach" viewBox="0 0 48 20"><path d="M3 15V7.5C3 5 4.8 3.5 7.5 3.5h27c4.6 0 8.3 2.6 10 6.6l.9 2.2V15z" fill="var(--gold-light)"/><path d="M8 6.5h6v4H8zm8 0h6v4h-6zm8 0h6v4h-6z" fill="var(--navy)" opacity=".85"/><circle cx="12" cy="15.5" r="3" fill="var(--navy)" stroke="var(--gold-light)" stroke-width="1.6"/><circle cx="36" cy="15.5" r="3" fill="var(--navy)" stroke="var(--gold-light)" stroke-width="1.6"/><path d="M45 9.5h2.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </div>
 </header>
 
 <main id="main" tabindex="-1">

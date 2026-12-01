@@ -45,10 +45,13 @@
       }
     };
     var setOpen = function (open) {
+      // Lock before the header turns fixed (the page gets shorter and the scroll would clamp);
+      // on close, put the header back first and then restore the scroll.
+      if (open) lock(true);
       toggle.setAttribute('aria-expanded', String(open));
       nav.classList.toggle('is-open', open);
       document.body.classList.toggle('menu-on', open);
-      lock(open);
+      if (!open) lock(false);
       label.textContent = open ? toggle.dataset.labelClose : toggle.dataset.labelOpen;
     };
     toggle.addEventListener('click', function () {
@@ -162,6 +165,51 @@
     var show = function () { dock.classList.toggle('on', away && !atEnd); };
     new IntersectionObserver(function (e) { away = !e[0].isIntersecting; show(); }).observe(first);
     new IntersectionObserver(function (e) { atEnd = e[0].isIntersecting; show(); }).observe(footer);
+  })();
+
+  // --- The road and the window view ------------------------------------------------------
+  // One scroll handler, once per frame: the coach drives along the road under the header
+  // (stops light up as it passes each section) and photos with [data-window] slide gently.
+  (function () {
+    var road = document.querySelector('.road');
+    if (!road) return;
+    var line = road.querySelector('.road-line'), coach = road.querySelector('.road-coach');
+    var stopsBox = road.querySelector('.road-stops');
+    var sections = [].slice.call(document.querySelectorAll('[data-stop]'));
+    var dots = sections.map(function () { var b = document.createElement('b'); stopsBox.appendChild(b); return b; });
+    var windows = [].slice.call(document.querySelectorAll('[data-window] img'));
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var max = 1, at = [];
+    var measure = function () {
+      max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      at = sections.map(function (s, i) {
+        var p = Math.min(1, Math.max(0, (s.getBoundingClientRect().top + window.scrollY - 80) / max));
+        dots[i].style.left = (p * 100) + '%';
+        return p;
+      });
+    };
+    var ticking = false;
+    var frame = function () {
+      ticking = false;
+      var p = Math.min(1, Math.max(0, window.scrollY / max));
+      line.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      coach.style.transform = 'translateX(' + Math.round(p * (road.clientWidth - 36)) + 'px)';
+      road.classList.toggle('moving', p > 0.01);
+      dots.forEach(function (d, i) { d.classList.toggle('on', p >= at[i] - 0.002); });
+      if (still) return;
+      var vh = window.innerHeight;
+      windows.forEach(function (img) {
+        var r = img.parentElement.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        var k = ((r.top + r.height / 2) - vh / 2) / vh; // -1..1 while it crosses the screen
+        img.style.translate = (k * -6).toFixed(2) + '% ' + (k * -3).toFixed(2) + '%';
+      });
+    };
+    var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () { measure(); onScroll(); });
+    window.addEventListener('load', function () { measure(); onScroll(); });
+    measure(); frame();
   })();
 
   // --- Coach build ---------------------------------------------------------------

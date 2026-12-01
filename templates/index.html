@@ -17,7 +17,7 @@
   </div>
 </section>
 
-<section class="section" id="concept" aria-labelledby="concept-title">
+<section class="section" id="concept" data-stop aria-labelledby="concept-title">
   <div class="section-head center" data-stagger>
     <p class="eyebrow" data-reveal>{{ t('home.concept.eyebrow') }}</p>
     <h2 id="concept-title" data-reveal>{{ t('home.concept.title') }}</h2>
@@ -34,7 +34,7 @@
   </div>
 </section>
 
-<section class="fleet" id="fleet" aria-labelledby="fleet-title">
+<section class="fleet" id="fleet" data-stop aria-labelledby="fleet-title">
   <div class="section fleet-head">
     <div class="section-head center" data-stagger>
       <p class="eyebrow" data-reveal>{{ t('fleet.eyebrow') }}</p>
@@ -81,7 +81,7 @@
     <ul class="rooms" data-stagger>
       {% for room in ['bedroom', 'living', 'kitchen', 'bathroom'] %}
       <li class="room" data-room="{{ loop.index }}" data-reveal>
-        <div class="room-media" data-reveal="image">
+        <div class="room-media" data-reveal="image" data-window>
           <img src="{{ url_for('static', filename='img/bus-%s.jpg' % room) }}" alt="" width="571" height="263" loading="lazy" decoding="async">
         </div>
         <p><span class="room-num" aria-hidden="true">{{ loop.index }}</span>{{ t('fleet.room_' ~ room) }}</p>
@@ -104,7 +104,7 @@
   </div>
 </section>
 
-<section class="band" id="packages" aria-labelledby="packages-title">
+<section class="band" id="packages" data-stop aria-labelledby="packages-title">
   <div class="section">
     <div class="section-head center" data-stagger>
       <p class="eyebrow" data-reveal>{{ t('home.packages.eyebrow') }}</p>
@@ -113,7 +113,7 @@
     <div class="cards" data-stagger>
       {% for code, p in packages.items() %}
       <article class="card" data-reveal>
-        <div class="card-media" data-reveal="image">
+        <div class="card-media" data-reveal="image" data-window>
           <img src="{{ p.image }}" alt="" width="1100" height="733" loading="lazy" decoding="async">
         </div>
         <div class="card-body">
@@ -131,14 +131,14 @@
   </div>
 </section>
 
-<section class="night" aria-labelledby="night-title">
+<section class="night" data-stop aria-labelledby="night-title">
   <div class="night-copy" data-stagger>
     <p class="eyebrow" data-reveal="left">{{ t('home.night.eyebrow') }}</p>
     <h2 id="night-title" data-reveal="left">{{ t('home.night.title') }}</h2>
     <p data-reveal="left">{{ t('home.night.text') }}</p>
     <div data-reveal="left"><a class="button button-go" href="{{ url_for('book') }}">{{ t('cta.night') }}<svg class="go" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h16M12 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </div>
-  <div class="night-media" data-reveal="right">
+  <div class="night-media" data-reveal="right" data-window>
     <img src="{{ url_for('static', filename='img/night.jpg') }}" alt="" width="1100" height="733" loading="lazy" decoding="async">
   </div>
 </section>
