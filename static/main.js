@@ -2,14 +2,53 @@
   'use strict';
   window.mobiluxReady = true;
 
+  // --- Brand intro (splash) ------------------------------------------------------
+  // Once per visit (sessionStorage), at least 1.5 s so the brand is seen and at most 2.8 s
+  // even if photos are still loading. Then it slides up and the hero enters (.pronto).
+  (function () {
+    var el = document.getElementById('intro'), h = document.documentElement;
+    var pronto = function () { h.classList.add('pronto'); };
+    if (!el || h.classList.contains('sem-intro')) { if (el) el.remove(); requestAnimationFrame(pronto); return; }
+    try { sessionStorage.setItem('mbx-intro', '1'); } catch (e) {}
+    var t0 = performance.now(), foi = false;
+    var sai = function () {
+      if (foi) return; foi = true;
+      var falta = Math.max(0, 1500 - (performance.now() - t0));
+      setTimeout(function () {
+        el.classList.add('sai'); h.classList.add('intro-fim');
+        setTimeout(pronto, 250); setTimeout(function () { el.remove(); }, 900);
+      }, falta);
+    };
+    if (document.readyState === 'complete') sai(); else window.addEventListener('load', sai);
+    setTimeout(sai, 2800);
+  })();
+
   // --- Mobile menu -----------------------------------------------------------
   var toggle = document.querySelector('.menu-toggle');
   var nav = document.getElementById('main-nav');
   if (toggle && nav) {
     var label = toggle.querySelector('.sr-only');
+    var header = document.querySelector('.site-header'), root = document.documentElement;
+    // Lock the page behind the open menu. overflow:hidden does not stop scrolling on iPhone,
+    // so the body is fixed where it was and put back on close.
+    var lockedY = 0, locked = false;
+    var lock = function (on) {
+      var st = document.body.style;
+      if (on && !locked) {
+        locked = true; lockedY = window.scrollY;
+        root.style.setProperty('--hh', header.getBoundingClientRect().height + 'px');
+        st.position = 'fixed'; st.top = (-lockedY) + 'px'; st.left = '0'; st.right = '0'; st.width = '100%';
+      } else if (!on && locked) {
+        locked = false;
+        st.position = st.top = st.left = st.right = st.width = '';
+        window.scrollTo({ top: lockedY, left: 0, behavior: 'instant' });
+      }
+    };
     var setOpen = function (open) {
       toggle.setAttribute('aria-expanded', String(open));
       nav.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-on', open);
+      lock(open);
       label.textContent = open ? toggle.dataset.labelClose : toggle.dataset.labelOpen;
     };
     toggle.addEventListener('click', function () {
@@ -42,6 +81,88 @@
   });
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- Boarding pass ---------------------------------------------------------------
+  // Home (teaser): the destination flips through every stop of both routes once, then
+  // lands on "?" again; hovering restarts it. Booking page (live): fills in from the form.
+  (function () {
+    var tk = document.querySelector('[data-ticket]');
+    if (!tk) return;
+    var places = {};
+    tk.dataset.places.split(';').forEach(function (part) {
+      var kv = part.split(':'); places[kv[0]] = kv[1].split('|');
+    });
+    var flipTo = function (el, text) {
+      if (!el || el.textContent === text) return;
+      el.textContent = text;
+      el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+    };
+    var to = tk.querySelector('[data-tk="to"]');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (tk.dataset.ticket === 'teaser') {
+      if (still) return;
+      var all = places.city.concat(places.nature), i = 0, timer = null;
+      var run = function () {
+        if (timer) return;
+        i = 0;
+        timer = setInterval(function () {
+          if (i >= all.length) { clearInterval(timer); timer = null; flipTo(to, '?'); return; }
+          flipTo(to, all[i++]);
+        }, 1300);
+      };
+      // start when the intro has gone and the ticket is on screen
+      new IntersectionObserver(function (e) {
+        if (e[0].isIntersecting) setTimeout(run, document.documentElement.classList.contains('pronto') ? 300 : 2600);
+      }).observe(tk);
+      tk.addEventListener('mouseenter', run);
+      return;
+    }
+
+    if (tk.dataset.ticket === 'live') {
+      var form = document.querySelector('.form-section form');
+      if (!form) return;
+      var field = function (n) { return form.elements[n]; };
+      var set = function (key, text) {
+        var el = tk.querySelector('[data-tk="' + key + '"]');
+        if (!el || el.textContent === text) return;
+        el.textContent = text;
+        el.classList.remove('flip', 'cambia'); void el.offsetWidth; el.classList.add('flip', 'cambia');
+      };
+      var you = tk.querySelector('[data-tk="name"]').textContent;
+      var open = tk.querySelector('[data-tk="date"]').textContent;
+      var fmt = function (v) {
+        if (!v) return open;
+        var d = new Date(v + 'T12:00:00');
+        return isNaN(d) ? open : d.toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'short', year: 'numeric' });
+      };
+      var update = function () {
+        var code = field('package').value;
+        set('package', field('package').selectedOptions[0].text);
+        set('to', places[code][0]);
+        set('stops', places[code].join(' \u00b7 '));
+        set('name', field('name').value.trim() || you);
+        set('date', fmt(field('departure_date').value));
+        set('people', field('passengers').value);
+      };
+      form.addEventListener('input', update);
+      form.addEventListener('change', update);
+      update();
+    }
+  })();
+
+  // --- Booking call to action ---------------------------------------------------------
+  // Appears once the first buttons on the page leave the screen; hides over the footer.
+  (function () {
+    var dock = document.querySelector('[data-cta-dock]');
+    if (!dock || !('IntersectionObserver' in window)) { if (dock) dock.classList.add('on'); return; }
+    var first = document.querySelector('.hero .actions, .subhero, main section');
+    var footer = document.querySelector('.site-footer');
+    var away = false, atEnd = false;
+    var show = function () { dock.classList.toggle('on', away && !atEnd); };
+    new IntersectionObserver(function (e) { away = !e[0].isIntersecting; show(); }).observe(first);
+    new IntersectionObserver(function (e) { atEnd = e[0].isIntersecting; show(); }).observe(footer);
+  })();
 
   // --- Coach build ---------------------------------------------------------------
   // While the pinned stage scrolls past, map progress (0..1) to the line drawing,

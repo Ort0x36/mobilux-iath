@@ -13,19 +13,22 @@ app.secret_key = "mobilux-demo"
 # Public base URL used for canonical, hreflang and sitemap links,
 # e.g. SITE_URL=https://www.example.com. Falls back to the request host.
 app.config["SITE_URL"] = os.environ.get("SITE_URL", "").rstrip("/")
-DB = Path(__file__).with_name("mobilux.db")
+# On Vercel the project folder is read-only: the database lives in /tmp there. /tmp is not shared
+# between server instances, so each booking is also kept in the visitor's signed session cookie and
+# the confirmation and "My journey" pages fall back to it (see remember_booking / find_booking).
+DB = Path("/tmp/mobilux.db") if os.environ.get("VERCEL") else Path(__file__).with_name("mobilux.db")
 
 # Names are brand names and stay the same in every language. Themes,
 # descriptions and stop names are translated in translations/*.json.
 PACKAGES = {
     "city": {
         "name": "MOBILUX CITY",
-        "image": "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=1100&q=80",
+        "image": "/static/img/city.jpg",
         "route": ["milan", "lyon", "paris", "amsterdam", "berlin", "prague", "vienna", "venice", "milan"],
     },
     "nature": {
         "name": "MOBILUX NATURE",
-        "image": "https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1100&q=80",
+        "image": "/static/img/nature.jpg",
         "route": ["milan", "chamonix", "annecy", "ortisei", "innsbruck", "salzburg", "hallstatt", "bled", "milan"],
     },
 }
@@ -75,6 +78,8 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         """)
+
+init_db()
 
 # --- Localization -----------------------------------------------------------
 # Italian pages live at the root ("/book"), other languages under a prefix
@@ -173,7 +178,19 @@ def inject_i18n():
         "absolute": absolute,
         "service_label": lambda value: translate(lang, f"service.{value}") if value in SERVICES else value,
         "format_date": lambda value: format_date(lang, value),
+        "all_packages": PACKAGES,
     }
+
+def remember_booking(record):
+    """Keep the booking in the signed session cookie (last 5), so it survives a serverless restart."""
+    session["last_booking"] = record
+    session["bookings"] = ([record] + [b for b in session.get("bookings", []) if b["reference"] != record["reference"]])[:5]
+
+def find_booking(reference, email):
+    for b in session.get("bookings", []):
+        if b["reference"] == reference and b["email"].lower() == email.lower():
+            return b
+    return None
 
 # --- Pages ------------------------------------------------------------------
 
@@ -225,19 +242,22 @@ def book():
         except ValueError:
             passengers = 1
 
+        record = {
+            "reference": "MLX-" + datetime.now().strftime("%y%m%d%H%M%S"),
+            "package": PACKAGES[package_code]["name"], "departure_date": date, "passengers": passengers,
+            "customer_name": name, "email": email, "pickup_address": address,
+            "pickup_preference": preference, "services": ", ".join(services), "notes": notes,
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        }
         with connect() as db:
             cursor = db.execute("""
                 INSERT INTO bookings
                 (reference, package, departure_date, passengers, customer_name, email,
                  pickup_address, pickup_preference, services, notes, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                "MLX-" + datetime.now().strftime("%y%m%d%H%M%S"),
-                PACKAGES[package_code]["name"], date, passengers, name, email,
-                address, preference, ", ".join(services), notes,
-                datetime.now().strftime("%Y-%m-%d %H:%M")
-            ))
+            """, tuple(record.values()))
             session["booking_id"] = cursor.lastrowid
+        remember_booking(record)
 
         # Redirect so a refresh does not resubmit and the page can be viewed in either language.
         return redirect(url_for("confirmation"))
@@ -251,6 +271,8 @@ def confirmation():
     if "booking_id" in session:
         with connect() as db:
             booking = db.execute("SELECT * FROM bookings WHERE id = ?", (session["booking_id"],)).fetchone()
+    if not booking:
+        booking = session.get("last_booking")
     if not booking:
         return redirect(url_for("book"))
     return render_template("confirmation.html", booking=booking, noindex=True)
@@ -266,6 +288,8 @@ def my_journey():
                 "SELECT * FROM bookings WHERE reference = ? AND email = ? ORDER BY id DESC LIMIT 1",
                 (reference, email)
             ).fetchone()
+        if not booking:
+            booking = find_booking(reference, email)
         if not booking:
             flash(t("journey.not_found"), "error")
     return render_template("my_journey.html", booking=booking, form=request.form)

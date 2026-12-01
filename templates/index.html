@@ -1,15 +1,19 @@
 {% extends "base.html" %}
+{% from "_macros.html" import ticket with context %}
 {% block content %}
 <section class="hero">
   <div class="hero-media" aria-hidden="true"></div>
   <div class="hero-copy">
+   <div class="hero-main">
     <p class="eyebrow load-in" style="--d:0">{{ t('home.hero.eyebrow') }}</p>
-    <h1 class="load-in" style="--d:1">{{ t('home.hero.title') }}</h1>
+    <h1>{% for w in t('home.hero.title').split(' ') %}<span class="w load-in" style="--d:{{ 1 + loop.index0 * 0.45 }}">{{ w }}</span>{% if not loop.last %} {% endif %}{% endfor %}</h1>
     <p class="hero-text load-in" style="--d:2">{{ t('home.hero.text') }}</p>
     <div class="actions load-in" style="--d:3">
-      <a class="button" href="{{ url_for('book') }}">{{ t('home.hero.cta') }}</a>
+      <a class="button button-go" href="{{ url_for('book') }}">{{ t('home.hero.cta') }}<svg class="go" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h16M12 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a class="text-link light" href="#packages">{{ t('home.hero.secondary') }}</a>
     </div>
+   </div>
+   <div class="hero-ticket load-in" style="--d:4">{{ ticket('teaser') }}</div>
   </div>
 </section>
 
@@ -132,9 +136,10 @@
     <p class="eyebrow" data-reveal="left">{{ t('home.night.eyebrow') }}</p>
     <h2 id="night-title" data-reveal="left">{{ t('home.night.title') }}</h2>
     <p data-reveal="left">{{ t('home.night.text') }}</p>
+    <div data-reveal="left"><a class="button button-go" href="{{ url_for('book') }}">{{ t('cta.night') }}<svg class="go" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h16M12 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </div>
   <div class="night-media" data-reveal="right">
-    <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1100&q=80" alt="" width="1100" height="733" loading="lazy" decoding="async">
+    <img src="{{ url_for('static', filename='img/night.jpg') }}" alt="" width="1100" height="733" loading="lazy" decoding="async">
   </div>
 </section>
 

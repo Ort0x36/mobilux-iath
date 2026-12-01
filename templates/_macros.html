@@ -23,3 +23,49 @@
   </div>
 </section>
 {% endmacro %}
+
+{# Boarding pass. mode "teaser" (home: destination flips through the route, CTA to book),
+   "live" (booking form fills it in, see main.js) or "done" (confirmation, with reference and barcode). #}
+{% macro ticket(mode, code='city', booking=None) %}
+{% set pk = all_packages[code] %}
+{% set stops = pk.route[1:-1] %}
+<div class="ticket ticket-{{ mode }}" data-ticket="{{ mode }}"
+     data-places="{% for c, p in all_packages.items() %}{{ c }}:{% for s in p.route[1:-1] %}{{ t('place.' ~ s) }}{% if not loop.last %}|{% endif %}{% endfor %}{% if not loop.last %};{% endif %}{% endfor %}">
+  <div class="tk-head">
+    <svg class="tk-mark" aria-hidden="true"><use href="#mbx-mark"/></svg>
+    <span class="tk-brand">MOBILUX</span>
+    <span class="tk-kind">{{ t('ticket.kind') }}</span>
+  </div>
+  <div class="tk-route">
+    <div class="tk-end"><small>{{ t('ticket.from') }}</small><b>{{ t('place.milan') }}</b></div>
+    <div class="tk-path" aria-hidden="true">
+      <svg viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M2 18 C30 18 34 6 60 6 S90 18 118 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4"/></svg>
+      <svg class="tk-coach" viewBox="0 0 48 20"><path d="M3 15V7.5C3 5 4.8 3.5 7.5 3.5h27c4.6 0 8.3 2.6 10 6.6l.9 2.2V15z" fill="currentColor"/><circle cx="12" cy="15.5" r="3" fill="var(--navy)" stroke="currentColor" stroke-width="1.6"/><circle cx="36" cy="15.5" r="3" fill="var(--navy)" stroke="currentColor" stroke-width="1.6"/></svg>
+    </div>
+    <div class="tk-end tk-to"><small>{{ t('ticket.to') }}</small>
+      <b class="tk-flip" data-tk="to" aria-live="polite">{% if mode == 'teaser' %}?{% else %}{{ t('place.' ~ stops[0]) }}{% endif %}</b>
+    </div>
+  </div>
+  {% if mode == 'teaser' %}
+  <p class="tk-question">{{ t('ticket.question') }}</p>
+  <a class="button tk-cta" href="{{ url_for('book') }}">{{ t('ticket.cta') }}<svg class="go" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h16M12 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  {% else %}
+  <dl class="tk-grid">
+    <div><dt>{{ t('ticket.passenger') }}</dt><dd data-tk="name">{{ booking['customer_name'] if booking else t('ticket.you') }}</dd></div>
+    <div><dt>{{ t('ticket.package') }}</dt><dd data-tk="package">{{ pk.name }}</dd></div>
+    <div><dt>{{ t('ticket.date') }}</dt><dd data-tk="date">{{ format_date(booking['departure_date']) if booking and booking['departure_date'] else t('ticket.open') }}</dd></div>
+    <div><dt>{{ t('ticket.people') }}</dt><dd data-tk="people">{{ booking['passengers'] if booking else 1 }}</dd></div>
+  </dl>
+  <p class="tk-stops" data-tk="stops">{% for s in stops %}{{ t('place.' ~ s) }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  <div class="tk-stub">
+    {% if mode == 'done' %}
+    <span class="tk-ref">{{ booking['reference'] }}</span>
+    <span class="tk-ok">{{ t('ticket.confirmed') }}</span>
+    <svg class="tk-bars" viewBox="0 0 128 28" preserveAspectRatio="none" aria-hidden="true">{% for ch in booking['reference'] %}{% set v = '0123456789MLX-'.find(ch) %}<rect x="{{ loop.index0 * 8 }}" width="{{ 1 + v % 4 }}" height="28" fill="currentColor"/><rect x="{{ loop.index0 * 8 + 5 }}" width="{{ 1 + (v * 3) % 2 }}" height="28" fill="currentColor"/>{% endfor %}</svg>
+    {% else %}
+    <span class="tk-live">{{ t('ticket.live') }}</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endmacro %}

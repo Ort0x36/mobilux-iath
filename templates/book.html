@@ -1,11 +1,13 @@
 {% extends "base.html" %}
-{% from "_macros.html" import subhero with context %}
+{% from "_macros.html" import subhero, ticket with context %}
 {% block title %}{{ t('book.title') }} | MOBILUX{% endblock %}
 {% block description %}{{ t('book.description') }}{% endblock %}
 {% block content %}
 {{ subhero(t('book.eyebrow'), t('book.heading'), t('book.intro')) }}
 
 <section class="section form-section">
+ <div class="book-layout">
+  <aside class="book-ticket" aria-label="{{ t('ticket.kind') }}">{{ ticket('live', selected) }}</aside>
   <form class="panel" method="post" data-reveal
         data-msg-required="{{ t('validation.required') }}" data-msg-email="{{ t('validation.email') }}">
     <div class="field">
@@ -64,9 +66,10 @@
     </div>
 
     <div class="form-submit">
-      <button class="button" type="submit">{{ t('book.submit') }}</button>
+      <button class="button button-go" type="submit">{{ t('book.submit') }}<svg class="go" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h16M12 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <p class="note">{{ t('book.payment_note') }}</p>
     </div>
   </form>
+ </div>
 </section>
 {% endblock %}

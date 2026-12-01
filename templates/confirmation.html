@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import receipt with context %}
+{% from "_macros.html" import receipt, ticket with context %}
 {% block title %}{{ t('confirmation.title') }} | MOBILUX{% endblock %}
 {% block content %}
 <section class="section confirmation center">
@@ -11,6 +11,8 @@
     <h1 data-reveal>{{ t('confirmation.heading') }}</h1>
     <p class="intro" data-reveal>{{ t('confirmation.intro', name=booking['customer_name']) }}</p>
   </div>
+  {% set code = 'nature' if 'NATURE' in booking['package'] else 'city' %}
+  <div class="confirm-ticket" data-reveal="scale">{{ ticket('done', code, booking) }}</div>
   <div class="panel receipt" data-reveal>
     {{ receipt(booking) }}
   </div>

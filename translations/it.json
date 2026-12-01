@@ -54,7 +54,7 @@
     "night": {
       "eyebrow": "Un viaggio diverso",
       "title": "Tu dormi. Noi viaggiamo.",
-      "text": "Su alcune tratte notturne puoi riposare mentre il viaggio prosegue verso la tappa successiva. I trasferimenti notturni verrebbero sempre pianificati con un equipaggio professionale, nel rispetto dei tempi di riposo degli autisti e delle norme di sicurezza applicabili."
+      "text": "Su alcune tratte notturne puoi riposare mentre il viaggio prosegue verso la tappa successiva. I trasferimenti notturni verrebbero sempre pianificati con spostamento autonomo."
     },
     "journey": {
       "eyebrow": "Il tuo spazio personale",
@@ -223,5 +223,28 @@
     "ottobre",
     "novembre",
     "dicembre"
-  ]
+  ],
+  "ticket": {
+    "kind": "Carta d'imbarco",
+    "from": "Partenza",
+    "to": "Destinazione",
+    "passenger": "Passeggero",
+    "you": "Tu",
+    "package": "Pacchetto",
+    "date": "Data",
+    "people": "Persone",
+    "question": "Dove ti sveglierai domani?",
+    "cta": "Scopri la tua destinazione",
+    "stops": "tappe",
+    "live": "Il tuo biglietto si compila mentre scegli.",
+    "confirmed": "Confermato",
+    "open": "Da definire",
+    "choose": "Scegli"
+  },
+  "cta": {
+    "dock": "Prenota il tuo viaggio",
+    "dock_small": "Il tuo biglietto ti aspetta",
+    "night": "Prenota una notte in viaggio"
+  },
+  "credits": "Foto: Tre Cime di Lavaredo di Paolo Zavoli, Lago di Bled di Kemalcan, Hallstatt di C.Stadler/Bwag (Wikimedia Commons, CC BY-SA 4.0); Parigi da Unsplash."
 }

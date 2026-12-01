@@ -54,7 +54,7 @@
     "night": {
       "eyebrow": "A different kind of journey",
       "title": "You sleep. We move.",
-      "text": "On selected overnight routes, you can rest while the journey continues to the next destination. Overnight travel would always be planned around a professional crew, driver rest periods and the applicable safety regulations."
+      "text": "On selected overnight routes, you can rest while the journey continues to the next destination. Overnight travel would always be planned with autonomous driving."
     },
     "journey": {
       "eyebrow": "Your personal space",
@@ -223,5 +223,28 @@
     "October",
     "November",
     "December"
-  ]
+  ],
+  "ticket": {
+    "kind": "Boarding pass",
+    "from": "From",
+    "to": "To",
+    "passenger": "Passenger",
+    "you": "You",
+    "package": "Package",
+    "date": "Date",
+    "people": "Guests",
+    "question": "Where will you wake up tomorrow?",
+    "cta": "Find your destination",
+    "stops": "stops",
+    "live": "Your ticket fills in as you choose.",
+    "confirmed": "Confirmed",
+    "open": "To be agreed",
+    "choose": "Choose"
+  },
+  "cta": {
+    "dock": "Book your journey",
+    "dock_small": "Your ticket is waiting",
+    "night": "Book a night on the road"
+  },
+  "credits": "Photos: Tre Cime di Lavaredo by Paolo Zavoli, Lake Bled by Kemalcan, Hallstatt by C.Stadler/Bwag (Wikimedia Commons, CC BY-SA 4.0); Paris from Unsplash."
 }
