@@ -15,6 +15,11 @@ app.secret_key = "mobilux-demo"
 # Every static URL carries a short hash of the file (?v=...), so files can be cached for a year by
 # browsers and by the Vercel CDN (s-maxage) and still update the moment they change.
 import hashlib
+import mimetypes
+# The serverless image may not know these types; without them files go out as octet-stream.
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("image/svg+xml", ".svg")
 _STATIC_HASH = {}
 
 def _static_version(filename):
@@ -168,7 +173,9 @@ def apply_saved_language():
 
 @app.after_request
 def vary_on_cookie(response):
-    response.vary.add("Cookie")
+    # Pages depend on the language cookie. Static files do not: without Vary the CDN can cache them.
+    if request.endpoint != "static":
+        response.vary.add("Cookie")
     return response
 
 @app.route("/lang/<code>")
