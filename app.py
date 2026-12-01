@@ -10,6 +10,32 @@ from i18n import (LANGUAGES, DEFAULT_LANGUAGE, LANGUAGE_COOKIE, translate,
 
 app = Flask(__name__)
 app.secret_key = "mobilux-demo"
+
+# --- Speed: static files ----------------------------------------------------
+# Every static URL carries a short hash of the file (?v=...), so files can be cached for a year by
+# browsers and by the Vercel CDN (s-maxage) and still update the moment they change.
+import hashlib
+_STATIC_HASH = {}
+
+def _static_version(filename):
+    if filename not in _STATIC_HASH:
+        path = Path(app.static_folder) / filename
+        try:
+            _STATIC_HASH[filename] = hashlib.md5(path.read_bytes()).hexdigest()[:10]
+        except OSError:
+            _STATIC_HASH[filename] = "0"
+    return _STATIC_HASH[filename]
+
+@app.url_defaults
+def _version_static(endpoint, values):
+    if endpoint == "static" and "filename" in values and "v" not in values:
+        values["v"] = _static_version(values["filename"])
+
+@app.after_request
+def _cache_headers(response):
+    if request.endpoint == "static" and response.status_code == 200:
+        response.headers["Cache-Control"] = "public, max-age=31536000, s-maxage=31536000, immutable"
+    return response
 # Public base URL used for canonical, hreflang and sitemap links,
 # e.g. SITE_URL=https://www.example.com. Falls back to the request host.
 app.config["SITE_URL"] = os.environ.get("SITE_URL", "").rstrip("/")
@@ -23,12 +49,12 @@ DB = Path("/tmp/mobilux.db") if os.environ.get("VERCEL") else Path(__file__).wit
 PACKAGES = {
     "city": {
         "name": "MOBILUX CITY",
-        "image": "/static/img/city.jpg",
+        "image": "/static/img/city-1100.webp",
         "route": ["milan", "lyon", "paris", "amsterdam", "berlin", "prague", "vienna", "venice", "milan"],
     },
     "nature": {
         "name": "MOBILUX NATURE",
-        "image": "/static/img/nature.jpg",
+        "image": "/static/img/nature-1100.webp",
         "route": ["milan", "chamonix", "annecy", "ortisei", "innsbruck", "salzburg", "hallstatt", "bled", "milan"],
     },
 }

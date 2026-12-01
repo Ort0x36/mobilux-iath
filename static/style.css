@@ -1,3 +1,13 @@
+/* Poppins, self-hosted (latin + latin-ext), swap so text shows at once */
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/poppins-400-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/poppins-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/poppins-500-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/poppins-500-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/poppins-600-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/poppins-600-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/poppins-700-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/poppins-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+
 /* MOBILUX
    Palette kept from the original brand: deep navy, gold, warm cream. */
 
@@ -290,7 +300,8 @@ main:focus { outline: none; }
 /* The photo sits on its own layer so it can drift; the overlay stays still. */
 .hero-media {
   position: absolute; inset: 0;
-  background: url('img/hero.jpg') center / cover;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center 40%;
 }
 .hero::before {
   content: "";
@@ -369,40 +380,45 @@ main:focus { outline: none; }
 .build-frame {
   position: relative;
   aspect-ratio: 1130 / 634;
-  /* Soft edges so the photo melts into the navy background. */
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 12%, #000 95%, transparent),
-    linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
-  -webkit-mask-composite: source-in;
-          mask-image:
-    linear-gradient(90deg, transparent, #000 12%, #000 95%, transparent),
-    linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
-          mask-composite: intersect;
+  overflow: hidden;
+}
+/* Soft edges so the photo melts into the navy background: a static overlay on top, much cheaper
+   than a mask over content that changes on every scroll frame. */
+.build-frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--navy), rgba(7, 20, 38, 0) 12%, rgba(7, 20, 38, 0) 95%, var(--navy)),
+    linear-gradient(180deg, var(--navy), rgba(7, 20, 38, 0) 16%, rgba(7, 20, 38, 0) 84%, var(--navy));
 }
 .build-frame::before {
   /* Warm glow behind the coach once the lights are on. */
   content: "";
   position: absolute; inset: 15% 8% 5%;
   background: radial-gradient(ellipse at 55% 70%, rgba(226, 196, 127, 0.35), transparent 65%);
+  background: radial-gradient(ellipse at 55% 70%, rgba(226, 196, 127, 0.3), rgba(226, 196, 127, 0.08) 45%, transparent 70%);
   opacity: var(--glow);
-  filter: blur(30px);
 }
 .build-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.build-lines {
-  clip-path: inset(0 calc((1 - var(--draw)) * 100%) 0 0);
-  opacity: calc(1 - var(--reveal) * 0.6);
-}
-.build-photo {
-  clip-path: inset(0 calc((1 - var(--reveal)) * 100%) 0 0);
-  filter: brightness(calc(0.62 + var(--glow) * 0.38)) saturate(calc(0.55 + var(--glow) * 0.45));
-}
+/* Wipes made of two opposite translations (compositor only, no clip-path repaint per frame). */
+.wipe { position: absolute; inset: 0; overflow: hidden; transform: translateX(calc((var(--w) - 1) * 100%)); }
+.wipe > img { transform: translateX(calc((1 - var(--w)) * 100%)); }
+.wipe-lines { --w: var(--draw); opacity: calc(1 - var(--reveal) * 0.6); }
+.wipe-photo { --w: var(--reveal); }
+/* the photo starts dim and lights up: a navy veil fading out instead of a filter */
+.wipe-photo::after { content: ""; position: absolute; inset: 0; background: var(--navy); opacity: calc((1 - var(--glow)) * 0.4); }
 .build-scan {
   position: absolute; top: 4%; bottom: 4%;
-  left: calc(var(--reveal) * 100%);
-  width: 2px;
-  background: linear-gradient(180deg, transparent, var(--gold-light) 20%, var(--gold-light) 80%, transparent);
-  box-shadow: 0 0 18px 4px rgba(226, 196, 127, 0.55);
+  left: 0; right: 0;
+  transform: translateX(calc(var(--reveal) * 100%));
+  width: auto;
+  background: none; box-shadow: none;
   opacity: 0;
+}
+.build-scan::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -10px; width: 22px;
+  background:
+    linear-gradient(180deg, transparent, var(--gold-light) 20%, var(--gold-light) 80%, transparent) center / 2px 100% no-repeat,
+    radial-gradient(closest-side, rgba(226, 196, 127, 0.45), transparent) center / 22px 100% no-repeat;
 }
 
 .build-callouts { margin: 0; padding: 0; list-style: none; }
@@ -898,7 +914,6 @@ main:focus { outline: none; }
 .logo-footer .logo-mark { width: 48px; height: 36px; }
 
 /* --- Hero with the boarding pass ---------------------------------------------- */
-.hero-media { background-position: center 40%; }
 .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 5vw, 72px); }
 .hero-main { min-width: 0; }
 .hero-ticket { width: min(360px, 100%); }
@@ -942,8 +957,10 @@ main:focus { outline: none; }
 @keyframes tk-flip { 0% { opacity: 0; transform: translateY(-60%) rotateX(80deg); } 100% { opacity: 1; transform: none; } }
 .tk-path { position: relative; height: 26px; color: var(--gold-text); align-self: center; }
 .tk-path svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.6; }
-.tk-coach { position: absolute; left: 0; top: -4px; width: 30px; height: 13px; color: var(--navy); animation: tk-drive 3s ease-in-out 3 alternate forwards; }
-@keyframes tk-drive { from { left: 0; } to { left: calc(100% - 30px); } }
+.tk-coach { position: absolute; left: 0; top: -4px; width: 30px; height: 13px; color: var(--navy); }
+.tk-path { container-type: inline-size; }
+@media (prefers-reduced-motion: no-preference) { .tk-coach { animation: tk-drive 3s ease-in-out 3 alternate forwards; } }
+@keyframes tk-drive { from { transform: translateX(0); } to { transform: translateX(calc(100cqw - 30px)); } }
 .tk-question { margin: 10px 0 14px; font-size: 1rem; font-weight: 500; color: var(--blue); }
 .tk-cta { width: 100%; justify-content: space-between; }
 .tk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 10px 0 0; padding: 12px 0; border-top: 1px dashed var(--line); }
@@ -960,7 +977,7 @@ main:focus { outline: none; }
   .hero-ticket .ticket { transform: rotate(2.5deg); transition: transform 0.5s var(--ease); }
   .hero-ticket .ticket:hover { transform: rotate(0) translateY(-4px); }
 }
-@media (prefers-reduced-motion: reduce) { .tk-coach { animation: none; left: calc(50% - 15px); } }
+@media (prefers-reduced-motion: reduce) { .tk-coach { left: calc(50% - 15px); } }
 
 /* --- Booking page: ticket next to the form ----------------------------------------- */
 .book-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(24px, 4vw, 48px); align-items: start; }
@@ -1031,3 +1048,9 @@ body.menu-on .road { display: none; }
 /* The destination flips through names of different lengths ("Ortisei e le Dolomiti" takes two
    lines on a phone): keep room for two lines so the page never jumps while it flips. */
 .ticket-teaser .tk-to b { min-height: 2.3em; display: flex; align-items: flex-end; justify-content: flex-end; }
+
+/* --- Speed ------------------------------------------------------------------------- */
+/* The slow Ken Burns drift on the hero only runs while the hero is on screen (main.js sets
+   .hero-off), and not on phones, where it costs battery for little effect. */
+.hero-off .hero-media { animation-play-state: paused !important; }
+@media (max-width: 640px) { .hero-media { animation: hero-fade 1.2s var(--ease) both !important; will-change: auto !important; } }

@@ -178,6 +178,18 @@
     var sections = [].slice.call(document.querySelectorAll('[data-stop]'));
     var dots = sections.map(function () { var b = document.createElement('b'); stopsBox.appendChild(b); return b; });
     var windows = [].slice.call(document.querySelectorAll('[data-window] img'));
+    // only photos near the screen are moved (IntersectionObserver keeps the list)
+    var near = [];
+    if ('IntersectionObserver' in window) {
+      var wio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var img = e.target.querySelector('img'), i = near.indexOf(img);
+          if (e.isIntersecting && i < 0) near.push(img); else if (!e.isIntersecting && i >= 0) near.splice(i, 1);
+        });
+      }, { rootMargin: '20% 0px' });
+      windows.forEach(function (img) { wio.observe(img.parentElement); });
+    } else { near = windows; }
+    var roadW = road.clientWidth;
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var max = 1, at = [];
     var measure = function () {
@@ -193,23 +205,32 @@
       ticking = false;
       var p = Math.min(1, Math.max(0, window.scrollY / max));
       line.style.transform = 'scaleX(' + p.toFixed(4) + ')';
-      coach.style.transform = 'translateX(' + Math.round(p * (road.clientWidth - 36)) + 'px)';
+      coach.style.transform = 'translateX(' + Math.round(p * (roadW - 36)) + 'px)';
       road.classList.toggle('moving', p > 0.01);
       dots.forEach(function (d, i) { d.classList.toggle('on', p >= at[i] - 0.002); });
       if (still) return;
       var vh = window.innerHeight;
-      windows.forEach(function (img) {
+      // read every position first, then write: no layout thrashing
+      var ks = near.map(function (img) {
         var r = img.parentElement.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh) return;
-        var k = ((r.top + r.height / 2) - vh / 2) / vh; // -1..1 while it crosses the screen
-        img.style.translate = (k * -6).toFixed(2) + '% ' + (k * -3).toFixed(2) + '%';
+        return ((r.top + r.height / 2) - vh / 2) / vh; // -1..1 while it crosses the screen
+      });
+      near.forEach(function (img, i) {
+        img.style.translate = (ks[i] * -6).toFixed(2) + '% ' + (ks[i] * -3).toFixed(2) + '%';
       });
     };
     var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', function () { measure(); onScroll(); });
+    window.addEventListener('resize', function () { roadW = road.clientWidth; measure(); onScroll(); });
     window.addEventListener('load', function () { measure(); onScroll(); });
     measure(); frame();
+  })();
+
+  // --- Hero drift only while the hero is on screen -------------------------------------
+  (function () {
+    var hero = document.querySelector('.hero');
+    if (!hero || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (e) { hero.classList.toggle('hero-off', !e[0].isIntersecting); }).observe(hero);
   })();
 
   // --- Coach build ---------------------------------------------------------------

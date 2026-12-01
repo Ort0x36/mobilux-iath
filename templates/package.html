@@ -2,7 +2,7 @@
 {% from "_macros.html" import subhero with context %}
 {% block title %}{{ t('package.title', name=package.name) }} | MOBILUX{% endblock %}
 {% block description %}{{ t('package.%s.description' % code) }}{% endblock %}
-{% block og_image %}{{ request.url_root.rstrip('/') }}{{ package.image }}{% endblock %}
+{% block og_image %}{{ request.url_root.rstrip('/') }}{{ url_for('static', filename='img/' ~ code ~ '.jpg') }}{% endblock %}
 {% block content %}
 {{ subhero(t('package.%s.theme' % code), package.name, t('package.%s.description' % code), package.image) }}
 

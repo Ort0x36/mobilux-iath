@@ -2,7 +2,7 @@
 {% from "_macros.html" import ticket with context %}
 {% block content %}
 <section class="hero">
-  <div class="hero-media" aria-hidden="true"></div>
+  <img class="hero-media" src="{{ url_for('static', filename='img/hero-1280.webp') }}" srcset="{{ url_for('static', filename='img/hero-800.webp') }} 800w, {{ url_for('static', filename='img/hero-1280.webp') }} 1280w, {{ url_for('static', filename='img/hero-1920.webp') }} 1920w" sizes="100vw" alt="" width="1920" height="1281" fetchpriority="high" decoding="async">
   <div class="hero-copy">
    <div class="hero-main">
     <p class="eyebrow load-in" style="--d:0">{{ t('home.hero.eyebrow') }}</p>
@@ -50,8 +50,8 @@
       <div class="build-inner">
         <div class="build-stage">
           <div class="build-frame">
-            <img class="build-lines" src="{{ url_for('static', filename='img/bus-lines.png') }}" alt="" width="1130" height="634" loading="lazy" decoding="async">
-            <img class="build-photo" src="{{ url_for('static', filename='img/bus-exterior.jpg') }}" alt="{{ t('fleet.alt') }}" width="1130" height="634" loading="lazy" decoding="async">
+            <span class="wipe wipe-lines"><img class="build-lines" src="{{ url_for('static', filename='img/bus-lines-1130.webp') }}" alt="" width="1130" height="634" loading="lazy" decoding="async"></span>
+            <span class="wipe wipe-photo"><img class="build-photo" src="{{ url_for('static', filename='img/bus-exterior-1130.webp') }}" srcset="{{ url_for('static', filename='img/bus-exterior-600.webp') }} 600w, {{ url_for('static', filename='img/bus-exterior-1130.webp') }} 1130w" sizes="(max-width: 860px) 92vw, 600px" alt="{{ t('fleet.alt') }}" width="1130" height="634" loading="lazy" decoding="async"></span>
             <span class="build-scan" aria-hidden="true"></span>
             <ul class="build-callouts" aria-hidden="true">
               <li style="--x: 34%; --y: 30%">{{ t('fleet.callout_windows') }}</li>
@@ -82,7 +82,7 @@
       {% for room in ['bedroom', 'living', 'kitchen', 'bathroom'] %}
       <li class="room" data-room="{{ loop.index }}" data-reveal>
         <div class="room-media" data-reveal="image" data-window>
-          <img src="{{ url_for('static', filename='img/bus-%s.jpg' % room) }}" alt="" width="571" height="263" loading="lazy" decoding="async">
+          <img src="{{ url_for('static', filename='img/bus-%s-571.webp' % room) }}" alt="" width="571" height="263" loading="lazy" decoding="async">
         </div>
         <p><span class="room-num" aria-hidden="true">{{ loop.index }}</span>{{ t('fleet.room_' ~ room) }}</p>
       </li>
@@ -92,7 +92,7 @@
     <figure class="plan" data-reveal="scale">
       <figcaption class="fleet-subtitle">{{ t('fleet.plan_title') }}</figcaption>
       <div class="plan-frame">
-        <img src="{{ url_for('static', filename='img/bus-plan.jpg') }}" alt="{{ t('fleet.plan_alt') }}" width="1011" height="259" loading="lazy" decoding="async">
+        <img src="{{ url_for('static', filename='img/bus-plan-1011.webp') }}" srcset="{{ url_for('static', filename='img/bus-plan-600.webp') }} 600w, {{ url_for('static', filename='img/bus-plan-1011.webp') }} 1011w" sizes="(max-width: 1100px) 92vw, 1011px" alt="{{ t('fleet.plan_alt') }}" width="1011" height="259" loading="lazy" decoding="async">
         {% for x, y in [(24, 50), (55, 40), (46, 80), (84, 50)] %}
         <span class="plan-spot" data-room="{{ loop.index }}" style="--x: {{ x }}%; --y: {{ y }}%; --n: {{ loop.index0 }}" aria-hidden="true">{{ loop.index }}</span>
         {% endfor %}
@@ -114,7 +114,7 @@
       {% for code, p in packages.items() %}
       <article class="card" data-reveal>
         <div class="card-media" data-reveal="image" data-window>
-          <img src="{{ p.image }}" alt="" width="1100" height="733" loading="lazy" decoding="async">
+          <img src="{{ p.image }}" srcset="{{ p.image.replace('-1100', '-600') }} 600w, {{ p.image }} 1100w" sizes="(max-width: 860px) 92vw, 540px" alt="" width="1100" height="733" loading="lazy" decoding="async">
         </div>
         <div class="card-body">
           <p class="eyebrow">{{ t('package.%s.tags' % code) }}</p>
@@ -139,7 +139,7 @@
     <div data-reveal="left"><a class="button button-go" href="{{ url_for('book') }}">{{ t('cta.night') }}<svg class="go" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h16M12 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </div>
   <div class="night-media" data-reveal="right" data-window>
-    <img src="{{ url_for('static', filename='img/night.jpg') }}" alt="" width="1100" height="733" loading="lazy" decoding="async">
+    <img src="{{ url_for('static', filename='img/night-1100.webp') }}" srcset="{{ url_for('static', filename='img/night-600.webp') }} 600w, {{ url_for('static', filename='img/night-1100.webp') }} 1100w" sizes="(max-width: 860px) 92vw, 560px" alt="" width="1100" height="619" loading="lazy" decoding="async">
   </div>
 </section>
 
