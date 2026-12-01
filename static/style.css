@@ -1028,3 +1028,6 @@ body.menu-on .cta-dock { display: none; }
 .road-coach { position: absolute; left: 0; bottom: 1px; width: 36px; height: 15px; opacity: 0; transition: opacity 0.3s var(--ease); }
 .road.moving .road-coach { opacity: 1; }
 body.menu-on .road { display: none; }
+/* The destination flips through names of different lengths ("Ortisei e le Dolomiti" takes two
+   lines on a phone): keep room for two lines so the page never jumps while it flips. */
+.ticket-teaser .tk-to b { min-height: 2.3em; display: flex; align-items: flex-end; justify-content: flex-end; }
